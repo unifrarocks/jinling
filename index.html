@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141b18">
+<title>金陵侠影 · 南都繁会图</title>
+<meta name="format-detection" content="telephone=no,email=no,address=no">
+<meta property="og:title" content="金陵侠影 · 南都繁会图">
+<meta property="og:description" content="取个侠名，仗剑游金陵。在秦淮河畔、文德桥和聚宝门遇见十位江湖高手。">
+<meta property="og:image" content="https://unifrarocks.github.io/jinling/art/share.jpg">
+<meta property="og:url" content="https://unifrarocks.github.io/jinling/">
+<meta property="og:type" content="website">
+<link rel="preload" as="script" href="wuxia.js">
+<link rel="preload" as="fetch" crossorigin href="world/river.bin">
+<link rel="preload" as="fetch" crossorigin href="world/groves.bin">
+<meta name="description" content="取个侠名，仗剑入金陵。五场江湖比武，一封文德桥战帖。走过明代南京的城关与市街，自由习剑。">
+<link rel="icon" href="art/seal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="battle.css">
+</head>
+<body data-scene="select" data-loading>
+<main id="shell">
+ <canvas id="city" tabindex="0" aria-label="金陵侠影三维游戏。按 Esc 查看操作与暂停。"></canvas>
+ <div id="wash"></div><div id="poster"></div><div id="shade"></div>
+ <section id="intro">
+  <div id="entry">
+    <div class="overline">南都繁会图 <i></i> 武侠篇</div>
+    <h1>金陵侠影<span>江湖</span></h1>
+    <div id="choose">
+      <div class="roles" aria-label="选择主角">
+        <button data-role="0" aria-pressed="true"><i></i>男侠</button>
+        <button data-role="1" aria-pressed="false"><i></i>女侠</button>
+      </div>
+      <label class="pen" for="name"><span>侠名</span><input id="name" maxlength="10" enterkeyhint="done" autocomplete="off" spellcheck="false" placeholder="写下你的侠名" aria-label="侠名"><button id="dice" aria-label="换一个侠名" title="换一个侠名"><i data-i="dice"></i></button></label>
+      <button class="crimson" id="begin"><i data-i="swords"></i><span>踏入江湖</span></button>
+      <div class="second">
+       <button id="chapter"><i data-i="map"></i>选关</button><b></b><button id="solo"><i data-i="walk"></i>自由行走</button>
+      </div>
+    </div>
+    <div id="prep" role="status"><p>展开金陵画卷　<span id="pct">0%</span></p><div><b></b></div><small class="notice">初次入城，正在载入秦淮河畔</small></div>
+  </div>
+  <div id="openingFoot">
+    <button id="introHelp" class="inkBtn"><i data-i="info"></i>剑谱与设置</button>
+    <span id="honor"></span>
+    <span id="turnLabel">拖动可转身</span>
+  </div>
+ </section>
+ <section id="hud" hidden>
+   <div id="self" class="vitals">
+     <div class="coin"><i data-i="sword"></i></div>
+     <div class="vdata"><div class="caption"><strong id="playerName">无名</strong><span id="playerHp"></span></div>
+      <div class="health"><b></b><i id="hp"></i></div><div id="power"><i></i></div>
+      <div class="status"><span id="energy">剑意 0</span><span id="chain"></span></div>
+     </div>
+   </div>
+   <div id="enemy" class="vitals">
+      <div class="vdata"><div class="caption"><span id="enemyHp"></span><strong id="enemyName"></strong></div><div class="health"><b></b><i id="foe"></i></div><div class="status" id="enemyTip"></div></div>
+   </div>
+   <button id="where" data-room="atlas"><i data-i="map"></i><span></span></button>
+   <button id="lockOn" hidden><i data-i="swords"></i><span></span><small></small></button><div id="impact" aria-hidden="true"></div><div id="redShade"></div><div id="count"></div>
+   <div id="callout" role="status"><span></span><small></small></div>
+   <div id="alert" hidden>格挡</div>
+   <div id="stick" aria-label="方向摇杆"><i></i><span></span></div>
+   <div id="keys">
+      <span class="moveLegend"><kbd>WASD</kbd>移动</span>
+      <button class="act" data-action="attack" aria-label="出剑 J"><kbd>J</kbd><b>斩</b><span>出剑</span></button>
+      <button class="act" data-action="guard" aria-label="格挡 K"><kbd>K</kbd><b>御</b><span>格挡</span></button>
+      <button class="act" data-action="dodge" aria-label="闪避 空格"><kbd>空格</kbd><b>闪</b><span>闪避</span></button>
+      <button class="act" data-action="ultimate" aria-label="绝招 L"><kbd>L</kbd><b>绝</b><span>绝招</span></button>
+   </div>
+   <div id="tips"><span></span></div>
+   <div id="soloTools"><button id="challenge" class="duelButton"><i data-i="swords"></i>比武</button><button data-room="atlas" class="duelButton"><i data-i="map"></i>换景</button></div>
+ </section>
+ <nav id="utils" aria-label="声音、全屏和设置">
+   <button id="audio" class="circle" title="开关声音" aria-label="开启声音"><i data-i="mute"></i></button>
+   <button id="full" class="circle" title="全屏" aria-label="全屏"><i data-i="full"></i></button>
+   <button id="pause" class="circle" aria-label="暂停和设置" title="暂停和设置 (Esc)"><i data-i="pause"></i></button>
+ </nav>
+ <div id="toast" role="status"></div>
+ <section id="transition" hidden><p></p><strong></strong><div><i></i></div><span></span></section>
+ <section id="fail" hidden><h2>暂时无法入城</h2><p></p><button id="retry" class="crimson">重新载入</button></section>
+</main>
+<dialog id="codex" aria-label="剑谱与设置">
+ <div class="paper">
+   <button class="close" data-close aria-label="关闭"><i data-i="close"></i></button>
+   <div class="chit">金陵侠影</div><h2 id="bookHeading">剑谱与设置</h2>
+   <div class="tech">
+     <p class="desktop"><b>步法</b>W A S D 移动，拖动转向。比武时自动面向对手。</p>
+     <p class="touch"><b>步法</b>左侧摇杆移动，右侧滑动转向。走近高手，按「斩」切磋。</p>
+     <p><b>出剑 <em>J</em></b>近身后连按三次，使出横江、回风、断浪。</p>
+     <p><b>格挡 <em>K</em></b>按住可防守。刀锋落下前按下，可震开对手。</p>
+     <p><b>闪避 <em>空格</em></b>红招会破防。向侧面移动，同时闪开。</p>
+     <p><b>绝招 <em>L</em></b>命中、格挡或闪避可积攒剑意。满百可使出「长河落日」。</p>
+     <p class="desktop"><b>游历</b>M 选关，Esc 暂停。自由行走时按 Shift 奔跑，T 换时辰，R 与当地高手切磋。</p>
+   </div>
+   <div class="choices"><b>难度</b><div><button data-level="0">初试</button><button data-level="1">侠客</button><button data-level="2">宗师</button></div></div>
+   <div class="choices"><b>画质</b><div><button data-q="lite">流畅</button><button data-q="high">均衡</button><button data-q="ultra">精细</button></div></div>
+   <small id="infoFoot">江湖人物与情节均为虚构。侠名与战绩仅保存在本浏览器。</small>
+   <div class="paperFoot"><button data-go="home">重选主角</button><button data-room="atlas">选关</button><button data-run="replay">重来</button><button data-close class="crimson" id="resume">继续</button></div>
+   <div class="bookLinks"><a id="credits" target="_blank" rel="noopener">素材与许可</a></div>
+ </div>
+</dialog>
+<dialog id="atlas" aria-label="江湖行程">
+ <div class="paper">
+   <button class="close" data-close aria-label="关闭"><i data-i="close"></i></button>
+   <div class="chit" id="progressNote">初入江湖</div>
+   <div class="switch"><button data-view="fights" aria-pressed="true">江湖比武</button><button data-view="roam">自由行走</button></div>
+   <div id="gallery"></div>
+   <div id="journeyNote"></div>
+   <div class="paperFoot"><button data-go="home">重选主角</button><button id="levelOpen">难度与剑谱</button><button data-close class="crimson">返回</button></div>
+ </div>
+</dialog>
+<dialog id="outcome" aria-label="比武结果">
+ <div class="result">
+   <span id="boutTitle"></span><h2></h2>
+   <p id="aftermath"></p>
+   <div class="achievements"><span>用时<b></b></span><span>最高连击<b></b></span><span>精准格挡<b></b></span></div>
+   <button class="crimson" id="advance"></button>
+   <div class="extras"><button data-run="replay">再战</button><button data-room="atlas">选关</button><button id="linger">在此闲逛</button><button data-go="home">重选主角</button></div>
+ </div>
+</dialog>
+<noscript>请用支持 JavaScript 和 WebGL 2 的浏览器打开。</noscript>
+<script>
+(function(){
+ function fail(){
+   var el=document.getElementById('fail');
+   if(!document.body.hasAttribute('data-loading'))return;
+   document.getElementById('intro').hidden=true;
+   el.querySelector('p').textContent='游戏未能载入。请重新加载，或点微信右上角的「…」，在浏览器中打开。';
+   el.hidden=false;
+   document.getElementById('retry').onclick=function(){location.reload()};
+ }
+ window.addEventListener('error',function(e){
+  if(e.target && e.target.id==='playScript'||e.filename&&e.filename.indexOf('wuxia.js')!==-1) fail()
+ },true);
+ window.addEventListener('pageshow',function(e){
+   if(e.persisted && document.body.hasAttribute('data-loading') && !document.getElementById('fail').hidden)location.reload()
+ });
+ setTimeout(function(){
+  var hint=document.querySelector('#prep .notice');
+  if(hint && document.body.hasAttribute('data-loading'))hint.textContent='网络较慢，正在继续载入画卷'
+ },13000);
+})();
+</script>
+<script src="wuxia.js" id="playScript"></script>
+</body></html>
